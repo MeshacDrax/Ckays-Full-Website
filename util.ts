@@ -1,4 +1,9 @@
 export async function api(path: string, data?: any) {
+  if (path === "site") {
+    const res = await fetch(import.meta.env.BASE_URL + "static-site.json");
+    if (!res.ok) throw Error("Could not load Ckays");
+    return res.json();
+  }
   const res = await fetch(
     "/api/" + path,
     data

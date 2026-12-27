@@ -1,6 +1,7 @@
 import { defineConfig } from "vite";
 import tailwind from "@tailwindcss/vite";
 export default defineConfig({
+  base: "/Ckays-Full-Website/",
   plugins: [tailwind()],
   server: {
     fs: {

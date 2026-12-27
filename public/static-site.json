@@ -1,0 +1,45 @@
+{
+  "settings": {
+    "headline": "Experience Great Taste at Ckays",
+    "subtitle": "Exceptional Coffee, Delicious Meals, and Warm Hospitality in Eldoret.",
+    "hero": "/hero.webp",
+    "about": "Ckays Coffee House & Restaurant is a welcoming place in Eldoret for a quiet coffee, a family meal or a catch-up with friends.",
+    "mission": "We aim to serve carefully prepared meals and quality coffee with the warmth of a family table.",
+    "vision": "We want every generation to feel at home here, from a first visit to a familiar daily ritual.",
+    "phone": "0704 508894",
+    "location": "Kitale - Cherangani Rd, Eldoret, Kenya",
+    "plusCode": "G7QV+JR Eldoret",
+    "opening": "",
+    "closing": "9:00 PM",
+    "email": "",
+    "socialUrl": "",
+    "glovoUrl": "",
+    "reviewUrl": "",
+    "promotion": ""
+  },
+  "items": [
+    {"id":"0","category":"2","name":"Roast Chicken and Chips","description":"Golden roast chicken served with crisp chips.","price":null,"available":1,"image":"/0.webp","position_no":0},
+    {"id":"1","category":"3","name":"Samosa (2 Pieces)","description":"Two savoury parcels in a crisp pastry shell.","price":null,"available":1,"image":"/1.webp","position_no":1},
+    {"id":"2","category":"4","name":"Whole Chocolate Fudge","description":"A rich chocolate cake to share.","price":null,"available":1,"image":"/2.webp","position_no":2},
+    {"id":"3","category":"3","name":"Chapati","description":"Soft, layered flatbread with golden edges.","price":null,"available":1,"image":"/3.webp","position_no":3},
+    {"id":"4","category":"0","name":"Cappuccino and Brownie","description":"Frothy coffee paired with a chocolate brownie.","price":null,"available":1,"image":"/4.webp","position_no":4},
+    {"id":"5","category":"0","name":"Cappuccino","description":"Espresso topped with smooth milk foam.","price":null,"available":1,"image":"/5.webp","position_no":5}
+  ],
+  "categories": [
+    {"id":"0","name":"Coffee & Beverages"},
+    {"id":"1","name":"Breakfast"},
+    {"id":"2","name":"Main Meals"},
+    {"id":"3","name":"Snacks"},
+    {"id":"4","name":"Desserts"},
+    {"id":"5","name":"Special Offers"}
+  ],
+  "gallery": [
+    {"id":"g0","name":"Roast Chicken and Chips","category":"Meals","image":"/0.webp"},
+    {"id":"g1","name":"Samosa (2 Pieces)","category":"Meals","image":"/1.webp"},
+    {"id":"g2","name":"Whole Chocolate Fudge","category":"Desserts","image":"/2.webp"},
+    {"id":"g3","name":"Chapati","category":"Meals","image":"/3.webp"},
+    {"id":"g4","name":"Cappuccino and Brownie","category":"Coffee","image":"/4.webp"},
+    {"id":"g5","name":"Cappuccino","category":"Coffee","image":"/5.webp"}
+  ],
+  "reviews": []
+}

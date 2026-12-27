@@ -25,7 +25,15 @@ import { api, money, code } from "./util";
 import Admin from "./Admin";
 import "./style.css";
 const root = createRoot(document.getElementById("root")!);
-const path = location.pathname.slice(1) || "home",
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const route = (page = "") =>
+  (import.meta.env.BASE_URL + page).replace(/\/+/g, "/");
+const asset = (value?: string) =>
+  value?.startsWith("/") ? import.meta.env.BASE_URL + value.slice(1) : value;
+const pagePath = location.pathname.startsWith(base)
+  ? location.pathname.slice(base.length).replace(/^\/+/, "")
+  : location.pathname.replace(/^\/+/, "");
+const path = pagePath || "home",
   pages = {
     home: "Home",
     menu: "Menu",
@@ -38,7 +46,7 @@ const brand = "Ckays Coffee House & Restaurant";
 document.title = (pages[path] || path) + " | " + brand + " Eldoret";
 function Logo() {
   return (
-    <a className="logo" href="/">
+    <a className="logo" href={route()}>
       <svg
         width="54"
         height="58"
@@ -101,7 +109,9 @@ function App({ site }) {
       </a>
     </>
   );
-  const slides = [s.hero, items[0]?.image, items[2]?.image].filter(Boolean);
+  const slides = [s.hero, items[0]?.image, items[2]?.image]
+    .filter(Boolean)
+    .map(asset);
   const hero = (
     <>
       <div
@@ -124,13 +134,13 @@ function App({ site }) {
           </h1>
           <p>{s.subtitle}</p>
           <div className="flex gap-4 flex-wrap">
-            <a href="/menu" className="btn gold">
+            <a href={route("menu")} className="btn gold">
               Explore Our Menu <ArrowRight />
             </a>
-            <a href="/order" className="btn border">
+            <a href={route("order")} className="btn border">
               <ShoppingBag /> Order Now
             </a>
-            <a className="heroContact" href="/contact">
+            <a className="heroContact" href={route("contact")}>
               Contact Us
             </a>
           </div>
@@ -201,7 +211,7 @@ function App({ site }) {
     <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {list.map((i) => (
         <article key={i.id}>
-          <img loading="lazy" src={i.image} alt={i.name} />
+          <img loading="lazy" src={asset(i.image)} alt={i.name} />
           <div>
             <small>
               {categories.find((c) => c.id === i.category)?.name} ·{" "}
@@ -245,13 +255,13 @@ function App({ site }) {
   );
   const about = (
     <section className="split">
-      <img src={s.hero} alt="Cappuccino and brownie" />
+      <img src={asset(s.hero)} alt="Cappuccino and brownie" />
       <div>
         <label>About Us</label>
         <h2>More Than a Coffee House</h2>
         <p>{s.about}</p>
         {path === "home" ? (
-          <a href="/about" className="link">
+          <a href={route("about")} className="link">
             Our story <ArrowRight />
           </a>
         ) : (
@@ -274,7 +284,7 @@ function App({ site }) {
             <img
               className="rounded-2xl w-full aspect-square object-cover"
               loading="lazy"
-              src={i.image}
+              src={asset(i.image)}
               alt={i.name}
             />
           </button>
@@ -290,7 +300,7 @@ function App({ site }) {
           <button aria-label="Close">
             <X />
           </button>
-          <img src={photo.image} alt={photo.name} />
+          <img src={asset(photo.image)} alt={photo.name} />
           {photo.name}
         </dialog>
       )}
@@ -344,7 +354,7 @@ function App({ site }) {
         {s.socialUrl && <a href={s.socialUrl}> Social media</a>}
         <div className="flex gap-2 flex-wrap my-5">
           {contact}
-          <a className="btn gold" href="/order">
+          <a className="btn gold" href={route("order")}>
             Order Online
           </a>
         </div>
@@ -382,7 +392,7 @@ function App({ site }) {
             if (order) {
               sessionStorage.receipt = JSON.stringify(result);
               localStorage.cart = "{}";
-              location.assign("/confirmation");
+              location.assign(route("confirmation"));
             } else done(true);
           } catch (e: any) {
             fail(e.message);
@@ -478,7 +488,7 @@ function App({ site }) {
                   <label className="kitchen">From our kitchen</label>
                   <h2>House Favourites</h2>
                 </div>
-                <a className="link" href="/menu">
+                <a className="link" href={route("menu")}>
                   View Full Menu <ArrowRight />
                 </a>
               </div>
@@ -581,7 +591,7 @@ function App({ site }) {
                 </>
               )}
               <br />
-              <a className="link" href="/menu">
+              <a className="link" href={route("menu")}>
                 Browse menu <ArrowRight />
               </a>
             </div>
@@ -615,7 +625,7 @@ function App({ site }) {
                 {share(receipt.items, receipt)}
               </>
             ) : (
-              <a href="/menu">Browse menu</a>
+              <a href={route("menu")}>Browse menu</a>
             )}
           </section>
         );
@@ -624,7 +634,7 @@ function App({ site }) {
       default:
         return (
           <section>
-            Page unavailable. <a href="/">Return home</a>
+            Page unavailable. <a href={route()}>Return home</a>
           </section>
         );
     }
@@ -654,18 +664,18 @@ function App({ site }) {
               <a
                 className={path === k ? "active" : ""}
                 key={k}
-                href={k === "home" ? "/" : "/" + k}
+                href={route(k === "home" ? "" : k)}
               >
                 {n}
               </a>
             ))}
           </nav>
           <div className="flex items-center gap-5">
-            <a href="/cart" className="bag" aria-label={"Cart " + count}>
+            <a href={route("cart")} className="bag" aria-label={"Cart " + count}>
               <ShoppingBag />
               <b>{count}</b>
             </a>
-            <a className="btn top" href="/order">
+            <a className="btn top" href={route("order")}>
               Order Now <ArrowRight />
             </a>
             <button
@@ -683,7 +693,7 @@ function App({ site }) {
       )}
       <main>{content()}</main>
       {count > 0 && ["menu", "home", "order"].includes(path) && (
-        <a className="btn floating" href="/cart">
+        <a className="btn floating" href={route("cart")}>
           View Cart ({count}) <ArrowRight />
         </a>
       )}
@@ -704,9 +714,9 @@ function App({ site }) {
       <footer>
         <div className="wrap row flex-wrap">
           <Logo />
-          <a href="/contact">Contact Us</a>
+          <a href={route("contact")}>Contact Us</a>
           <a href={"tel:+" + phone}>{s.phone}</a>
-          <a href="/admin">Admin</a>
+          <a href={route("admin")}>Admin</a>
         </div>
       </footer>
     </>
