@@ -195,7 +195,7 @@ app.post("/api/login", limit(5), async (req, r) => {
 app.post("/api/logout", (_, r) =>
   r.clearCookie("ck", cookieOptions).json({ ok: true }),
 );
-app.use("/api/admin", async (req, r, next) => {
+async function authenticate(req: any, r: any, next: any) {
   try {
     const uid = jwt.verify(
       req.headers.cookie?.match(/(?:^|; )ck=([^;]+)/)?.[1] || "",
@@ -204,11 +204,30 @@ app.use("/api/admin", async (req, r, next) => {
     if (
       (await q("select id from admins where user_id=? and role='admin'", [uid]))
         .length
-    )
+    ) {
+      r.locals.uid = uid;
       return next();
+    }
   } catch {}
   r.status(401).json({ error: "Sign in to continue" });
+}
+app.post("/api/password/change", authenticate, async (req, r) => {
+  const { currentPassword, newPassword } = z
+    .object({
+      currentPassword: z.string().max(72),
+      newPassword: z.string().min(14).max(72),
+    })
+    .parse(req.body);
+  const [user] = await q("select digest from users where id=?", [r.locals.uid]);
+  if (!user || !(await bcrypt.compare(currentPassword, user.digest)))
+    return r.status(401).json({ error: "Current password is incorrect" });
+  await q("update users set digest=? where id=?", [
+    await bcrypt.hash(newPassword, 12),
+    r.locals.uid,
+  ]);
+  r.json({ ok: true });
 });
+app.use("/api/admin", authenticate);
 app.get("/api/admin", async (_, r) =>
   r.json({
     orders: await q(

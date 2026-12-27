@@ -7,7 +7,8 @@
     "test": "npm run build && tsx smoke.ts",
     "dev": "tsx server.ts & vite --host 0.0.0.0",
     "build": "tsc --noEmit && vite build && node seo.mjs",
-    "admin": "tsx provision.ts"
+    "admin": "tsx provision.ts",
+    "admin:test": "tsx provision.ts test"
   },
   "keywords": [],
   "author": "",

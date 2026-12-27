@@ -16,6 +16,13 @@ unset ADMIN_EMAIL ADMIN_PASSWORD
 
 Open /admin to sign in. Each provision creates a new account and requires a unique email. Staff sessions expire in four hours. Removing the account's admins row revokes access.
 
+For an explicitly provisioned test account, run `npm run admin:test`. It creates or resets:
+
+- Email: `test@ckays.local`
+- Password: `Ckays-Test!2026`
+
+The test credentials are public and must only be used on isolated development or staging environments. After signing in, open **Password** in the dashboard to replace the test password. Custom test credentials can be set with `TEST_ADMIN_EMAIL` and `TEST_ADMIN_PASSWORD` before running `npm run admin:test`.
+
 ## Verification
 
 `npm run build` type-checks and creates dist plus the sitemap and robots file. `npm test` builds, runs an isolated in-memory SQLite database and opens headless Chromium. Set CHROME to the Chromium executable if it differs from /usr/bin/chromium. The test uses temporary records and skips SMTP. It checks mobile overflow, permission enforcement, a price change, persisted cart, delivery checkout, status updates and an inquiry.

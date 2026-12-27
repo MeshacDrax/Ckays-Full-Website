@@ -10,6 +10,7 @@ const labels = {
   settings: "Settings",
   messages: "Inquiries",
   reviews: "Reviews",
+  password: "Password",
 };
 export default function Admin({ site }) {
   const [data, set] = useState<any>(),
@@ -119,6 +120,52 @@ export default function Admin({ site }) {
         ))}
       </div>
       <b role="alert">{error}</b>
+      {table === "password" && (
+        <form
+          className="max-w-md"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const d = Object.fromEntries(new FormData(e.currentTarget));
+            run(async () => {
+              if (d.newPassword !== d.confirmPassword)
+                throw Error("New passwords do not match");
+              await api("password/change", {
+                currentPassword: d.currentPassword,
+                newPassword: d.newPassword,
+              });
+              msg("Password changed successfully.");
+              e.currentTarget.reset();
+            });
+          }}
+        >
+          <h3>Change password</h3>
+          <input
+            required
+            type="password"
+            name="currentPassword"
+            placeholder="Current password"
+          />
+          <input
+            required
+            minLength={14}
+            maxLength={72}
+            type="password"
+            name="newPassword"
+            placeholder="New password"
+          />
+          <input
+            required
+            minLength={14}
+            maxLength={72}
+            type="password"
+            name="confirmPassword"
+            placeholder="Confirm new password"
+          />
+          <button className="btn" disabled={busy}>
+            Change password
+          </button>
+        </form>
+      )}
       {table === "overview" && (
         <>
           <h3>
