@@ -28,6 +28,15 @@ Open /admin to sign in. Each provision creates a new account and requires a uniq
 4. Set prices, availability, opening time, promotion, contact information, Glovo store URL and Google review URL in the dashboard. Replace illustrative generated food images with approved photography and add venue and dining photos. Publish only verified review excerpts with permission. The supplied Google summary is static. Confirm the Maps pin and WhatsApp number on real devices.
 5. Test a staging order, contacts, sign-in, status updates, uploads and notification receipt before going live. Configure platform-level rate limits on login and order endpoints since Express counters are per instance. Restrict staff access and define retention and privacy procedures for customer contact details.
 
+### GitHub Pages with an API backend
+
+GitHub Pages is static and cannot run the Express/MySQL API or staff sessions. For public Pages viewing only, that is expected. To make `/admin` and online features work, deploy the full app to a backend-capable host (Vercel is configured for this repository), provision the staff account against that database, and set these backend environment variables:
+
+- `PAGES_ORIGIN=https://meshacdrax.github.io`
+- `CORS_ORIGINS=https://meshacdrax.github.io` (optional; `PAGES_ORIGIN` is sufficient)
+
+Add the HTTPS API origin (for example `https://your-project.vercel.app`) as the GitHub repository Actions secret `PAGES_API_URL`, without a trailing slash. The Pages workflow embeds it as `VITE_API_URL`. The backend and Pages host must both use HTTPS for cross-site admin cookies. Use the full Vercel deployment URL for normal same-origin admin operation instead; GitHub Pages is a separate public presentation host.
+
 ## Ordering policy
 
 An unknown price leaves the whole order total unconfirmed. Staff must call to confirm missing prices and delivery fees. Sales count completed orders with known totals and exclude delivery fees. M-Pesa and cash are handled at handover. No Daraja charge, payment reconciliation or driver dispatch is performed. WhatsApp opens a draft that the customer sends. A WhatsApp-only draft does not create a database order. Customers can share a stored order number from the confirmation screen. The receipt is a snapshot in the current browser tab.

@@ -10,6 +10,32 @@ import { query as q, init, transaction } from "../db.js";
 import { settings, statuses } from "../seed.js";
 const app = express(),
   secret = process.env.SESSION_SECRET || randomBytes(48).toString("hex");
+const allowedOrigins = (process.env.CORS_ORIGINS || process.env.PAGES_ORIGIN || "")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+const crossOriginCookie = !!process.env.PAGES_ORIGIN;
+const cookieOptions = {
+  httpOnly: true,
+  secure:
+    crossOriginCookie ||
+    !!process.env.VERCEL ||
+    process.env.NODE_ENV === "production",
+  sameSite: (crossOriginCookie ? "none" : "strict") as "none" | "strict",
+  path: "/api",
+};
+app.use((req, r, next) => {
+  const origin = req.headers.origin;
+  if (origin && allowedOrigins.includes(origin)) {
+    r.set("Access-Control-Allow-Origin", origin);
+    r.set("Vary", "Origin");
+    r.set("Access-Control-Allow-Credentials", "true");
+    r.set("Access-Control-Allow-Headers", "Content-Type");
+    r.set("Access-Control-Allow-Methods", "GET,POST,OPTIONS");
+    if (req.method === "OPTIONS") return r.sendStatus(204);
+  }
+  next();
+});
 if (
   (process.env.VERCEL || process.env.NODE_ENV === "production") &&
   (process.env.SESSION_SECRET || "").length < 32
@@ -163,15 +189,11 @@ app.post("/api/login", limit(5), async (req, r) => {
   );
   if (!a || !(await bcrypt.compare(password, a.digest)))
     return r.status(401).json({ error: "Invalid login" });
-  r.cookie("ck", jwt.sign({ sub: a.id }, secret, { expiresIn: "4h" }), {
-    httpOnly: true,
-    secure: !!process.env.VERCEL || process.env.NODE_ENV === "production",
-    sameSite: "strict",
-    path: "/api",
-  }).json({ ok: true });
+  r.cookie("ck", jwt.sign({ sub: a.id }, secret, { expiresIn: "4h" }), cookieOptions)
+    .json({ ok: true });
 });
 app.post("/api/logout", (_, r) =>
-  r.clearCookie("ck", { path: "/api" }).json({ ok: true }),
+  r.clearCookie("ck", cookieOptions).json({ ok: true }),
 );
 app.use("/api/admin", async (req, r, next) => {
   try {
