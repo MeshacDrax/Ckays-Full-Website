@@ -1,0 +1,9 @@
+scratch/
+preview.ts
+*.sqlite*
+*.zip
+generated_images/
+node_modules/
+dist/
+shared/
+library-files/

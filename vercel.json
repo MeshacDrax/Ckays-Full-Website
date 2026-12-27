@@ -1,0 +1,9 @@
+{
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "/api" },
+    {
+      "source": "/(menu|order|reviews|about|gallery|contact|admin|cart|confirmation)",
+      "destination": "/index.html"
+    }
+  ]
+}
